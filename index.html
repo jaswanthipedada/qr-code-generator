@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serverless QR Code Generator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 350px;
+        }
+        input[type="text"] {
+            width: 90%;
+            padding: 10px;
+            margin: 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 96%;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #result {
+            margin-top: 20px;
+            display: none;
+        }
+        #qrImage {
+            max-width: 200px;
+            margin: 15px 0;
+            border: 1px solid #ddd;
+            padding: 5px;
+        }
+        .download-btn {
+            display: inline-block;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        .download-btn:hover {
+            background-color: #218838;
+        }
+        .loading {
+            display: none;
+            color: #666;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>QR Code Generator</h2>
+    <p>Enter text or a URL below:</p>
+    <input type="text" id="textInput" placeholder="https://example.com" required>
+    <button onclick="generateQR()">Generate QR Code</button>
+    
+    <div id="loading" class="loading">Generating... please wait.</div>
+
+    <div id="result">
+        <h3>Your QR Code:</h3>
+        <img id="qrImage" src="" alt="Generated QR Code"><br>
+        <a id="downloadLink" class="download-btn" href="#" target="_blank" download="qrcode.png">Download Image</a>
+    </div>
+</div>
+
+<script>
+    // Paste your API Gateway Invoke URL followed by /generate here
+    const API_URL = 'https://0j2rowmsr4.execute-api.ap-south-1.amazonaws.com/generate';
+
+    async function generateQR() {
+        const textInput = document.getElementById('textInput').value;
+        const loadingDiv = document.getElementById('loading');
+        const resultDiv = document.getElementById('result');
+        const qrImage = document.getElementById('qrImage');
+        const downloadLink = document.getElementById('downloadLink');
+
+        if (!textInput.trim()) {
+            alert('Please enter some text or a URL');
+            return;
+        }
+
+        // Show loading, hide previous results
+        loadingDiv.style.display = 'block';
+        resultDiv.style.display = 'none';
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ text: textInput })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // Show QR Image and set Download button target
+                qrImage.src = data.download_url;
+                downloadLink.href = data.download_url;
+                
+                loadingDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+            } else {
+                alert('Error: ' + data.error);
+                loadingDiv.style.display = 'none';
+            }
+        } catch (error) {
+            console.error('Error generating QR code:', error);
+            alert('An error occurred while connecting to the serverless API.');
+            loadingDiv.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>
