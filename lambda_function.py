@@ -37,12 +37,13 @@ def lambda_handler(event, context):
         # Generate a unique filename
         file_name = f"qrcode_{uuid.uuid4().hex}.png"
         
-        # Upload directly to your S3 Bucket
+        # Upload directly to your S3 Bucket with DOWNLOAD forced
         s3.put_object(
             Bucket=BUCKET_NAME,
             Key=file_name,
             Body=qr_image_data,
             ContentType='image/png',
+            ContentDisposition=f'attachment; filename="{file_name}"',  # <-- THIS FORCES THE DOWNLOAD WINOW
             ACL='public-read'
         )
         
